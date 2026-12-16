@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { config as loadEnv } from 'dotenv';
 import { fileURLToPath } from 'node:url';
+import { securityHeaders } from './security-headers.mjs';
 
 // Next only auto-loads env files from this app directory (apps/web), but our
 // `.env.local` lives at the monorepo root (see README / .env.example). Load the
@@ -15,6 +16,10 @@ for (const file of ['.env.local', '.env']) {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // The app doesn't use next/image. Turning the optimizer off removes the
+  // /_next/image endpoint's attack surface (it has had remote-code-execution
+  // advisories) and keeps sharp out of the request path.
+  images: { unoptimized: true },
   // OpenAPI custom-method paths use Google AIP-136 colon syntax (e.g.
   // `/api/citations:resolve`). The colon can't appear in a filesystem path
   // on Windows, so the route handlers live at Windows-safe folder names and
@@ -35,6 +40,18 @@ const nextConfig = {
       {
         source: '/api/documents/:document_id([^/:]+)\\:reprocess',
         destination: '/api/documents/:document_id/reprocess',
+      },
+    ];
+  },
+  // Security headers on every response. See security-headers.mjs.
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: securityHeaders({
+          supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+          isDev: process.env.NODE_ENV !== 'production',
+        }),
       },
     ];
   },

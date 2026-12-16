@@ -108,7 +108,9 @@ Deployment uses Vercel's built-in Git integration — no deploy workflow and no
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Prod, Preview, Dev | Supabase dashboard → Settings → API | Browser-visible; safe to expose. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Prod, Preview | Supabase dashboard → Settings → API | **Server-only secret.** Never prefix with `NEXT_PUBLIC_`. |
 | `INNGEST_EVENT_KEY` | Prod, Preview | Inngest Cloud → Manage → Event Keys | Used by the `/api/inngest` send call. |
-| `INNGEST_SIGNING_KEY` | Prod, Preview | Inngest Cloud → Manage → Signing Keys | Used by the SDK to authenticate webhook deliveries. |
+| `INNGEST_SIGNING_KEY` | Prod, Preview | Inngest Cloud → Manage → Signing Keys | Used by the SDK to authenticate webhook deliveries. **Required in production:** the server refuses to start without it. |
+| `INNGEST_DEV` | Dev only | — | **Never set in Preview or Production.** It disables webhook signature checks; the server refuses to start in production with it set. |
+| `DEPLOY_ENV` | Self-hosted prod | — | Set to `production` when not on Vercel, so the startup safety checks run. Vercel uses `VERCEL_ENV` instead. |
 | `OPENAI_API_KEY` | Prod, Preview | <https://platform.openai.com/api-keys> | Embeddings for ingestion + retrieval. |
 | `ANTHROPIC_API_KEY` | Prod, Preview | <https://console.anthropic.com/> | Chat completion. |
 

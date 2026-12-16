@@ -3,9 +3,11 @@
   "extends": [
     "config:recommended",
     ":dependencyDashboard",
-    ":semanticCommits"
+    ":semanticCommits",
+    "helpers:pinGitHubActionDigests"
   ],
   "labels": ["dependencies"],
+  "vulnerabilityAlerts": { "enabled": true, "labels": ["security"] },
   "schedule": ["before 9am on monday"],
   "lockFileMaintenance": { "enabled": true },
   "packageRules": [

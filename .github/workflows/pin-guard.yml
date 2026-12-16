@@ -18,7 +18,7 @@ jobs:
   no-floating-refs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Reject floating toolchain refs in workflows
         run: |
@@ -36,3 +36,22 @@ jobs:
             exit 1
           fi
           echo "No floating toolchain refs. ✓"
+
+      - name: Require actions pinned to a full commit SHA
+        run: |
+          set -euo pipefail
+
+          # A tag like `@v4` can be moved by whoever controls the action's repo,
+          # silently changing the code our CI runs with repo write access. A
+          # 40-character commit SHA can't be moved. Keep the version in a
+          # trailing comment (`@<sha> # v4.4.0`) so humans and Renovate can read
+          # it. Local actions (`uses: ./...`) and docker:// refs are exempt.
+          matches=$(grep -rnE '^[[:space:]-]*uses:[[:space:]]*[^.[:space:]][^[:space:]]*@' .github/workflows/ \
+            | grep -vE 'uses:[[:space:]]*docker://' \
+            | grep -vE '@[0-9a-f]{40}([[:space:]]|$)' || true)
+          if [ -n "$matches" ]; then
+            echo "::error::Action(s) not pinned to a full commit SHA. Use \`owner/action@<40-char sha> # vX.Y.Z\`:"
+            echo "$matches"
+            exit 1
+          fi
+          echo "All actions pinned to commit SHAs. ✓"
