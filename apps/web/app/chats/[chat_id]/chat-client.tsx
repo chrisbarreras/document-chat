@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { components } from '@document-chat/contracts';
+import { toSafeLink } from '../../../lib/chat/link-safety';
 import { useChatStream } from '../../../lib/chat/use-chat-stream';
 import { CitationChip } from './citation-chip';
 import { CitationDrawer } from './citation-drawer';
@@ -175,6 +176,12 @@ export function ChatClient({ chatId, initialMessages, autoSendContent }: ChatCli
  * to emit a chip for `citation:` hrefs — so markdown formatting and citations
  * both render without one breaking the other. (react-markdown ignores raw HTML
  * by default, so this is XSS-safe.)
+ *
+ * Model output is untrusted: answers are built from document text, and a
+ * poisoned document can steer the model. So images are never rendered (an
+ * <img> loads with no click and would let the answer send document text to
+ * any server), and outside links show their destination and lose long query
+ * strings (see lib/chat/link-safety.ts).
  */
 function AssistantMarkdown({
   content,
@@ -209,10 +216,19 @@ function AssistantMarkdown({
               const label = String(Array.isArray(children) ? children.join('') : (children ?? ''));
               return <CitationChip label={label} onClick={() => onCite(chunkId)} />;
             }
+            const link = toSafeLink(href);
+            if (!link) return <span>{children}</span>;
             return (
-              <a href={href} target="_blank" rel="noopener noreferrer">
-                {children}
+              <a href={link.href} target="_blank" rel="noopener noreferrer nofollow">
+                {children} <span className="message__link-host">({link.destination})</span>
               </a>
+            );
+          },
+          img({ alt }) {
+            return (
+              <span className="message__blocked-image" title="Images in answers are not loaded">
+                [image: {alt || 'untitled'}]
+              </span>
             );
           },
         }}
