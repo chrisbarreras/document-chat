@@ -3,7 +3,7 @@ packages:
   - 'packages/*'
 
 catalog:
-  next: 15.3.9
+  next: 15.5.31
   react: 19.1.0
   react-dom: 19.1.0
   typescript: 5.8.3
@@ -23,16 +23,16 @@ catalog:
   drizzle-orm: 0.45.2
   drizzle-kit: 0.31.10
   dotenv: 17.4.2
-  ws: 8.18.0
+  ws: 8.23.3
   '@types/ws': 8.18.1
-  js-yaml: 4.1.0
+  js-yaml: 4.3.3
   '@types/js-yaml': 4.0.9
   openapi-typescript: 7.8.0
   '@playwright/test': 1.61.0
   eslint: 8.57.1
   '@typescript-eslint/eslint-plugin': 7.18.0
   '@typescript-eslint/parser': 7.18.0
-  eslint-config-next: 15.3.9
+  eslint-config-next: 15.5.31
   eslint-plugin-import: 2.31.0
   prettier: 3.5.3
   turbo: 2.5.2
