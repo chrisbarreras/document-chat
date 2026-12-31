@@ -242,7 +242,7 @@ up as an anonymous user. It will be gone after the next daily run.
   The `ref` tag is how the stats page tells referrers apart.
 - Tom will use `?ref=tombarreras` and `?ref=consulting`.
 - Send Tom the demo URL and `DEMO_STATS_TOKEN` through a private channel
-  (not GitHub), so he can watch the stats and set up the daily activity
+  (not GitHub), so he can watch the stats and set up the activity
   email.
 
 ## If something goes wrong
@@ -277,7 +277,7 @@ project to give the demo a limit of its own.
    create a secret key **in that project**, named `document-chat-demo`.
 3. Send both keys to Chris privately (not through GitHub).
 
-## For Tom: the daily activity email
+## For Tom: the activity email
 
 Once the demo is live, ask Chris for the demo's address and the
 `DEMO_STATS_TOKEN` (privately, not through GitHub). Then, in
@@ -289,7 +289,9 @@ Once the demo is live, ask Chris for the demo's address and the
 2. Copy `docs/demo/demo-watch.yml` from the public repo to
    `.github/workflows/demo-watch.yml` and merge it.
 3. **Actions → Demo watch → Run workflow** to try it once. A green run with
-   no new issue comment means no visitor sessions in the last 24 hours.
+   no new issue comment means no visitor sessions in the last hour.
 
-From then on, GitHub emails you a comment on the "Demo activity" issue on
-any day someone used the demo, and emails you if the check itself fails.
+From then on, GitHub emails you a comment on the "Demo activity" issue
+within about an hour of anyone starting a demo session or asking a
+question, and emails you if the check itself fails. To get these on your
+phone too, turn on notifications in the GitHub mobile app.

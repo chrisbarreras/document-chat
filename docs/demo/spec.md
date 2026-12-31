@@ -1,6 +1,6 @@
 # Read-only public demo: spec
 
-- Status: approved by Tom, 2026-12-17
+- Status: approved by Tom, 2026-12-17; updated 2026-12-31 (Sonnet 5.5, hourly visitor notice)
 - Date: 2026-12-17
 - Setup guide for whoever hosts it: [setup-guide.md](./setup-guide.md)
 
@@ -44,7 +44,7 @@ stable; tests cite them.
 
 | ID       | Requirement |
 | -------- | ----------- |
-| DEMO-3.1 | WHILE in demo mode THE SYSTEM SHALL answer with `DEMO_CHAT_MODEL` (default `claude-sonnet-4-6`), ignoring any model the client requests, and SHALL cap retrieval at 8 chunks. |
+| DEMO-3.1 | WHILE in demo mode THE SYSTEM SHALL answer with `DEMO_CHAT_MODEL` (default `claude-sonnet-5-5`, with the API's server-side refusal fallback on), ignoring any model the client requests, and SHALL cap retrieval at 8 chunks. |
 | DEMO-3.4 | WHILE in demo mode THE SYSTEM SHALL bound every model call: questions of at most 1,000 characters (longer ones refused with 422 `message.content_too_long`), at most the 6 most recent prior messages as history, and at most 1,024 output tokens. |
 | DEMO-3.2 | WHEN a visitor has asked `DEMO_VISITOR_DAILY_QUESTIONS` questions (default 20) in the last 24 hours THE SYSTEM SHALL refuse further questions with 429 `demo.limit_reached` and a friendly message, before any model call. |
 | DEMO-3.3 | WHEN all visitors together have asked `DEMO_DAILY_QUESTIONS` questions (default 100) since midnight UTC THE SYSTEM SHALL refuse further questions the same way until the next day. |
@@ -64,7 +64,7 @@ limiter belongs to the multi-tenancy work.
 | DEMO-4.5 | WHEN someone opens `/demo/stats` with the correct `DEMO_STATS_TOKEN` THE SYSTEM SHALL show, for the last 30 days: visits by browser class, sessions started, questions, limit hits, a breakdown by referral tag, and the 50 most recent questions. Without the token it SHALL show nothing but the token form. Search engines SHALL be told not to index it. |
 | DEMO-4.6 | Visitors SHALL NOT be able to read or write activity records, through the app or the Supabase API. |
 | DEMO-4.7 | WHEN `GET /api/demo/activity?hours=<n>` is called with `Authorization: Bearer <DEMO_STATS_TOKEN>` THE SYSTEM SHALL return JSON with, for the last `n` hours (default 24, at most 720): visits by browser class, sessions started, questions, limit hits, counts by referral tag, and the time of the latest session. It SHALL return counts only, never question text. Without a valid token it SHALL return 404. |
-| DEMO-4.8 | A scheduled job outside the demo deployment SHALL call DEMO-4.7 once a day and notify Tom only WHEN someone started a session or asked a question in the last 24 hours, or WHEN the endpoint can't be reached or answers with an error (the job then fails, and GitHub emails Tom about the failed run). It SHALL NOT notify on days with no sessions or questions, including days with only crawler visits. |
+| DEMO-4.8 | A scheduled job outside the demo deployment SHALL call DEMO-4.7 every hour, for the last hour, and notify Tom WHEN someone started a session (a throwaway account was created) or asked a question in that hour, so he hears of each new visitor within about an hour; and WHEN the endpoint can't be reached or answers with an error (the job then fails, and GitHub emails Tom about the failed run). It SHALL NOT notify for hours with no sessions or questions, including hours with only crawler visits. |
 | DEMO-4.9 | WHEN a visitor is about to start the demo THE SYSTEM SHALL show a short privacy note next to the "Try the demo" button: the demo's operator is the controller; the throwaway account is deleted within 24 hours; the first 200 characters of each question and the visitor's country are kept for 90 days to see how the demo is used; request logs at Vercel and Supabase and Cloudflare's Turnstile check also process the visit, for their own retention periods; please don't type personal information into questions. |
 
 ### DEMO-5: Staying awake
@@ -132,7 +132,7 @@ A small `lib/demo.ts` reads the configuration once:
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | yes | — | Public Turnstile key, for the widget |
 | `DEMO_STATS_TOKEN` | yes | — | Opens `/demo/stats`; at least 32 characters |
 | `CRON_SECRET` | yes | — | Vercel sends it to the daily job |
-| `DEMO_CHAT_MODEL` | no | `claude-sonnet-4-6` | Model for all demo answers |
+| `DEMO_CHAT_MODEL` | no | `claude-sonnet-5-5` | Model for all demo answers |
 | `DEMO_VISITOR_DAILY_QUESTIONS` | no | 20 | Per-visitor cap |
 | `DEMO_DAILY_QUESTIONS` | no | 100 | Cap across all visitors |
 
@@ -203,7 +203,7 @@ wrong or missing token gets 404, the same as a path that doesn't exist.
 
 ### 5b. Activity watcher (DEMO-4.8)
 
-A GitHub Actions workflow, `demo-watch.yml`, runs daily at 15:00 UTC. It
+A GitHub Actions workflow, `demo-watch.yml`, runs every hour (at five past) and asks for the last hour (`?hours=1`). It
 lives in a repo Tom owns (`tombarreras/document-chat`, which is private),
 not in this one, because only a repo's admin can set its secrets and the
 token shouldn't sit in Chris's repo for Tom's use. It reads two secrets,
@@ -213,16 +213,21 @@ token shouldn't sit in Chris's repo for Tom's use. It reads two secrets,
    run, and GitHub emails Tom about failed scheduled runs);
 2. if `sessions_started + questions > 0`, adds a comment to an open issue
    titled "Demo activity" (creating it if missing) with the counts and a
-   link to `/demo/stats`. GitHub emails Tom each comment.
+   link to `/demo/stats`. GitHub emails Tom each comment, and the GitHub
+   mobile app can push it to his phone. So a new throwaway account is
+   reported within about an hour of its creation.
 
-Bot-only days (visits but no sessions) produce no comment. No model or
+Hours with only bot visits (no sessions) produce no comment. GitHub may
+delay or skip a scheduled run when it's busy; an hour missed this way
+isn't counted later, which is acceptable for a demo. An hourly run of a
+few seconds stays well inside the free Actions minutes. No model or
 agent is involved: the rule is two numbers, and a deterministic script
 can't be talked into anything by a visitor's question. A later version can
 hand the JSON to an agent for a written summary; the JSON carries no
 visitor text, so that sends nothing sensitive to a model provider.
 
-The daily call also wakes the Supabase project, in addition to the
-Vercel cron.
+The hourly call also keeps the Supabase project awake, in addition to
+the Vercel cron.
 
 ### 6. Daily job
 
