@@ -34,5 +34,12 @@
   "devDependencies": {
     "prettier": "3.5.3",
     "turbo": "2.5.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "sharp": "0.35.6",
+      "postcss": "8.5.35",
+      "@opentelemetry/propagator-jaeger": "2.12.2"
+    }
   }
 }

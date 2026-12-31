@@ -27,7 +27,8 @@
     "react-markdown": "10.1.0",
     "remark-gfm": "4.0.1",
     "unpdf": "1.6.2",
-    "ws": "catalog:"
+    "ws": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
