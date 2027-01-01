@@ -64,7 +64,10 @@ identifier comes from architecture.md (claude-opus-4-7 as the default).
 **Citations: C1 — inline markers + pre-declare every retrieved chunk.**
 The orchestrator emits a `citation` event for each chunk that the
 retrieval step surfaced, *before* any tokens stream. The system prompt
-instructs the LLM to insert `[<chunk-uuid>]` after each cited claim. After
+instructs the LLM to insert `[<chunk-uuid>]` after each cited claim. The
+chunks themselves go in the final user turn, not the system prompt: each is
+a `<source>` element closed with a random per-turn tag, so document text
+can't pose as instructions or close its element early. After
 the stream completes, a small parser walks the accumulated content,
 strips any marker whose UUID wasn't in the retrieval set, and records the
 distinct chunks the LLM actually used (in first-seen order) for the
