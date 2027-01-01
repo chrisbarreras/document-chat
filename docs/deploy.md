@@ -118,6 +118,7 @@ Deployment uses Vercel's built-in Git integration — no deploy workflow and no
 | `INNGEST_SIGNING_KEY` | Prod, Preview | Inngest Cloud → Manage → Signing Keys | Used by the SDK to authenticate webhook deliveries. **Required in production:** the server refuses to start without it. |
 | `INNGEST_DEV` | Dev only | — | **Never set in Preview or Production.** It disables webhook signature checks; the server refuses to start in production with it set. |
 | `DEPLOY_ENV` | Self-hosted prod | — | Set to `production` when not on Vercel, so the startup safety checks run. Vercel uses `VERCEL_ENV` instead. |
+| `APP_URL` | Self-hosted prod (optional) | Your app's address, for example `https://app.example.com` | API writes are accepted only from the app's own origin (a cross-site write gets 403 `request.cross_origin`). Without `APP_URL`, that's the address each request was sent to, which is right on Vercel. Set it when a proxy in front of the server changes the address the server sees. On a Vercel preview, the preview's own addresses are accepted too. |
 | `OPENAI_API_KEY` | Prod, Preview | <https://platform.openai.com/api-keys> | Embeddings for ingestion + retrieval. |
 | `ANTHROPIC_API_KEY` | Prod, Preview | <https://console.anthropic.com/> | Chat completion. |
 

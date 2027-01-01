@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { type NextRequest } from 'next/server';
 import { updateSession } from './lib/supabase/middleware';
+import { allowedOrigins, refuseCrossSite } from './lib/same-origin';
 import { contentSecurityPolicy } from './security-headers.mjs';
 
 /**
  * Every request gets a fresh nonce and the enforced Content-Security-Policy
  * that allows scripts only by it. The policy goes on the request too:
  * Next.js reads the nonce from there and puts it on its own scripts. Then
- * the Supabase session step.
+ * the same-origin rule for writes, then the Supabase session step.
  */
 export async function middleware(request: NextRequest) {
   const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
@@ -22,7 +23,9 @@ export async function middleware(request: NextRequest) {
   // but setting it means a client can never supply one.
   request.headers.set('x-nonce', nonce);
   request.headers.set('content-security-policy', policy);
-  const response = await updateSession(request);
+  // Cross-site writes stop here, before the session step.
+  const response =
+    refuseCrossSite(request, allowedOrigins(request)) ?? (await updateSession(request));
   response.headers.set('content-security-policy', policy);
   return response;
 }

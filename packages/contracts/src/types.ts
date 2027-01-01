@@ -1883,7 +1883,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description Authenticated user lacks the required role. */
+        /** @description Authenticated user lacks the required role. Also `request.cross_origin`: a cookie-authenticated `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` isn't the app's, or that a browser marks as cross-site or same-site. */
         Forbidden: {
             headers: {
                 [name: string]: unknown;
