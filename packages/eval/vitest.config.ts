@@ -8,7 +8,6 @@ export default defineConfig({
     exclude: ['node_modules/**', 'dist/**'],
     coverage: {
       provider: 'v8',
-      all: true,
       reporter: ['text-summary', 'html', 'lcov'],
       include: ['src/**'],
       exclude: ['**/*.test.ts', 'src/index.ts', 'src/types.ts', 'src/mock-client.ts'],

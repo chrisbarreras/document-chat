@@ -27,7 +27,7 @@ top of it.
 
 ## Quick start
 
-Prerequisites: **Node 20** (`.nvmrc`), **pnpm 9** (`corepack enable pnpm`),
+Prerequisites: **Node 22** (`.nvmrc`), **pnpm 9** (`corepack enable pnpm`),
 **Docker** (for Supabase), and the **Supabase CLI**. See
 [docs/deploy.md](./docs/deploy.md#prerequisites) for OS-specific install
 instructions.

@@ -2,7 +2,7 @@
 //
 // Batched OpenAI embeddings client. Pure with respect to a pluggable `fetch`
 // implementation so unit tests can exercise batching + retry without network
-// access. Defaults to the global `fetch` injected by Node 20 / the Next.js
+// access. Defaults to the global `fetch` in Node 18+ / the Next.js
 // runtime.
 //
 // Lives in `packages/retrieval` so that ingestion (embed at write time) and

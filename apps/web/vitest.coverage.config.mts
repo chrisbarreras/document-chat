@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  esbuild: { jsx: 'automatic' },
+  oxc: { jsx: { runtime: 'automatic' } },
   test: {
     environment: 'node',
     include: [
@@ -22,9 +22,8 @@ export default defineConfig({
     testTimeout: 20_000,
     coverage: {
       provider: 'v8',
-      all: true,
       reporter: ['text-summary', 'html', 'lcov'],
-      include: ['app/**', 'lib/**'],
+      include: ['app/**/*.{ts,tsx}', 'lib/**/*.{ts,tsx}'],
       exclude: [
         '**/*.test.*',
         '**/*.integration.test.ts',

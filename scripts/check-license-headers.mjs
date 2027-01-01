@@ -7,7 +7,7 @@ import { join, sep } from 'node:path';
 const HEADER = '// SPDX-License-Identifier: Apache-2.0';
 
 const ROOTS = ['apps', 'packages', 'scripts'];
-const SOURCE_EXT = new Set(['.ts', '.tsx', '.mjs']);
+const SOURCE_EXT = new Set(['.ts', '.tsx', '.mts', '.cts', '.mjs']);
 
 const EXCLUDE = [
   /node_modules/,
