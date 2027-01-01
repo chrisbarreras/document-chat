@@ -15,8 +15,9 @@ describe('supabase auth (integration)', () => {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       {
         auth: { persistSession: false, autoRefreshToken: false },
-        // Node 20 has no global WebSocket; supabase-js eagerly builds a Realtime
-        // client whose constructor needs one. We never open a socket here.
+        // supabase-js eagerly builds a Realtime client; passing the `ws`
+        // transport keeps it off the runtime's global WebSocket. We never open
+        // a socket here.
         realtime: { transport: WebSocket as unknown as typeof globalThis.WebSocket },
       },
     );

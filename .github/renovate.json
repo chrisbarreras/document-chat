@@ -18,6 +18,21 @@
       "groupName": "dev dependencies (non-major)"
     },
     {
+      "description": "Node's types follow the Node 22 runtime (.nvmrc, engines): no @types/node 23 or later until the runtime moves.",
+      "matchPackageNames": ["@types/node"],
+      "allowedVersions": "<23"
+    },
+    {
+      "description": "The Node runtime itself (.nvmrc) stays on 22 to match engines (engine-strict); a major move changes both by hand.",
+      "matchDepNames": ["node"],
+      "allowedVersions": "<23"
+    },
+    {
+      "description": "ESLint 10: eslint-config-next 15 supports ESLint 9 at most, so this waits for Next 16.",
+      "matchPackageNames": ["eslint", "@eslint/js"],
+      "allowedVersions": "<10"
+    },
+    {
       "description": "Toolchain pins (Supabase CLI, etc.) — keep these as their own clearly labelled PRs since they can move CI behaviour.",
       "matchManagers": ["custom.regex"],
       "addLabels": ["toolchain"]

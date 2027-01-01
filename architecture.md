@@ -38,7 +38,7 @@ meet at the spec.
 | Layer | Choice | Why |
 |---|---|---|
 | Package manager | pnpm 9.x (workspaces + catalogs) | Fast, strict, monorepo-native |
-| Node runtime | Node 20 LTS | Required floor for Next 15; supported by Supabase and Vercel |
+| Node runtime | Node 22 LTS | Node 20 reached end of life in April 2026; supported by Next 15, Supabase and Vercel. Node 22 is supported until April 2027, so Node 24 is the next step |
 | Build orchestration | Turborepo | Task graph + remote cache (Vercel free tier includes the cache) |
 | Frontend | Next.js 15 (App Router) + React + TypeScript | Industry default, strong Vercel integration, RSC-capable |
 | Frontend data fetching | TanStack Query v5 + RSC | TanStack for client mutations and SSE chat; RSC for static reads |

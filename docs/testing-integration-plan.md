@@ -58,7 +58,7 @@ Extract the duplicated setup (currently copy-pasted in every integration test) i
 - `uniqueEmail(prefix)` — `${prefix}-${crypto.randomUUID()}@example.com`.
 - Seeders: `seedDocument(client, { wsId, userId, ... })`, `seedChunks(admin, docId, n)`, `seedChat(client, wsId)` — return inserted rows for assertions.
 
-These run under the existing `vitest.integration.config.ts` (env via `.env.test`, `server-only` aliased) and the `pnpm test:integration` / `pnpm coverage` commands — no config changes needed.
+These run under the existing `vitest.integration.config.mts` (env via `.env.test`, `server-only` aliased) and the `pnpm test:integration` / `pnpm coverage` commands — no config changes needed.
 
 ## New test files & what each asserts
 

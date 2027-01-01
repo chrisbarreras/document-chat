@@ -8,7 +8,9 @@ delivery plan see [../implementation.md](../implementation.md).
 
 ### Prerequisites
 
-- **Node 20 LTS** (see `.nvmrc`). `nvm use` if you use nvm.
+- **Node 22 LTS** (see `.nvmrc`). `nvm use` if you use nvm. Vercel builds
+  with the major in `apps/web/package.json`'s `engines.node` (`22.x`),
+  whatever the project's Node.js Version setting says.
 - **pnpm 9** — `corepack enable pnpm` (ships with Node), or install per
   <https://pnpm.io/installation>.
 - **Docker** — only needed once you run Supabase locally (Tier 1+).

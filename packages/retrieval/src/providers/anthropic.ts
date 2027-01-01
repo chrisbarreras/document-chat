@@ -3,7 +3,7 @@
 // Anthropic streaming provider. Hand-rolled SSE parser over the
 // `POST /v1/messages` endpoint so we don't pull the official SDK as a
 // runtime dep — Anthropic's stream protocol is small enough and the SDK
-// would force a duplicate `fetch` polyfill choice across Node 20 + edge.
+// would force a duplicate `fetch` polyfill choice across Node + edge.
 //
 // Yields a normalized event stream the chat orchestrator can map to the
 // project's own `chat-events.schema.json` shape without leaking Anthropic
