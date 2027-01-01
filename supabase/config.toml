@@ -50,6 +50,10 @@ jwt_expiry = 3600
 enable_refresh_token_rotation = true
 refresh_token_reuse_interval = 10
 enable_signup = true
+# The production password policy (docs/deploy.md), so the sign-up form is
+# tried against it locally.
+minimum_password_length = 12
+password_requirements = "letters_digits"
 
 [auth.email]
 enable_signup = true

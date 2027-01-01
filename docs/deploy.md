@@ -99,12 +99,19 @@ Deployment uses Vercel's built-in Git integration — no deploy workflow and no
 4. **Environment variables** (*Settings → Environment Variables*) — see the
    matrix below.
 5. **Enable preview deployments** for pull requests (on by default).
+6. **Supabase Auth password policy** (*Authentication → Sign In /
+   Providers → Email*, password settings): set the **minimum password
+   length** to 12 and require **letters and digits**. The default (6) is
+   too weak for accounts that hold documents. The sign-up form asks for the
+   same rule before sending (`app/auth-form.tsx`), and the local stack
+   applies it (`supabase/config.toml`): change all three together. Sign-in
+   asks for nothing, so passwords set under an older rule keep working.
 
 ### Production environment matrix
 
 | Variable | Scope | Source | Notes |
 |---|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Prod, Preview, Dev | Supabase dashboard → Settings → API | Browser-visible; safe to expose. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Prod, Preview, Dev | Supabase dashboard → Settings → API | Browser-visible; safe to expose. **Must be `https` in production:** the server refuses to start without it, or with an `http` address. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Prod, Preview, Dev | Supabase dashboard → Settings → API | Browser-visible; safe to expose. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Prod, Preview | Supabase dashboard → Settings → API | **Server-only secret.** Never prefix with `NEXT_PUBLIC_`. |
 | `INNGEST_EVENT_KEY` | Prod, Preview | Inngest Cloud → Manage → Event Keys | Used by the `/api/inngest` send call. |

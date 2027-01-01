@@ -7,6 +7,10 @@ import { createBrowserSupabaseClient } from '../lib/supabase/client';
 
 type Mode = 'login' | 'signup';
 
+// A letter, a digit, 12 characters or more: GoTrue's `letters_digits` rule.
+const SIGNUP_PASSWORD_PATTERN = '(?=.*[A-Za-z])(?=.*[0-9]).{12,}';
+const SIGNUP_PASSWORD_RULE = 'At least 12 characters, with letters and digits.';
+
 const COPY: Record<
   Mode,
   {
@@ -104,11 +108,28 @@ export function AuthForm({ mode }: { mode: Mode }) {
               name="password"
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               required
-              minLength={6}
+              // Sign-up asks for the production password policy (docs/deploy.md)
+              // before the round trip. Sign-in asks nothing: passwords set
+              // under an older, shorter rule must still work.
+              {...(mode === 'signup'
+                ? {
+                    minLength: 12,
+                    pattern: SIGNUP_PASSWORD_PATTERN,
+                    // Browsers add the title to their "match the format" message.
+                    title: SIGNUP_PASSWORD_RULE,
+                    'aria-describedby': 'password-rule',
+                  }
+                : {})}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </label>
+          {/* Outside the label, so it isn't part of the field's name. */}
+          {mode === 'signup' ? (
+            <p id="password-rule" className="field__hint">
+              {SIGNUP_PASSWORD_RULE}
+            </p>
+          ) : null}
           <div className="form-actions">
             <button type="submit" className="btn" disabled={pending} style={{ width: '100%' }}>
               {pending ? '…' : copy.submit}

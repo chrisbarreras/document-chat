@@ -6,7 +6,8 @@
 // The main hazard: with INNGEST_DEV set, the Inngest SDK skips signature
 // verification on /api/inngest, so anyone on the internet could invoke the
 // ingestion functions, which run with the Supabase service role. That's
-// required for local dev and fatal in production.
+// required for local dev and fatal in production. The Supabase URL must
+// also be https there.
 
 type Env = Record<string, string | undefined>;
 
@@ -39,7 +40,26 @@ export function productionConfigProblems(env: Env): string[] {
       'INNGEST_SIGNING_KEY is missing in production. /api/inngest cannot verify that calls come from Inngest.',
     );
   }
+  // Sessions, documents and answers travel over the Supabase URL, so it must
+  // be https (Strict-Transport-Security covers only the app's own origin).
+  if (!env.NEXT_PUBLIC_SUPABASE_URL?.trim()) {
+    problems.push(
+      'NEXT_PUBLIC_SUPABASE_URL is missing in production. The app cannot reach Supabase.',
+    );
+  } else if (!isHttps(env.NEXT_PUBLIC_SUPABASE_URL)) {
+    problems.push(
+      'NEXT_PUBLIC_SUPABASE_URL is not an https URL in production. Use the https address from the Supabase dashboard.',
+    );
+  }
   return problems;
+}
+
+function isHttps(value: string): boolean {
+  try {
+    return new URL(value.trim()).protocol === 'https:';
+  } catch {
+    return false;
+  }
 }
 
 /** Throws if the deployment is unsafe to run. */
