@@ -1,39 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0
 //
-// HTTP security headers for every response. Kept out of next.config.mjs so
-// it can be unit-tested.
+// HTTP security headers. Kept out of
+// next.config.mjs and middleware.ts so they can be unit-tested.
 //
-// Two Content-Security-Policy headers are sent:
-//
-// - An ENFORCED policy with directives that can't break the app: no framing,
-//   no plugins, no <base> hijacking, and images only from our own origin.
-//   `img-src` is the second line of defense behind the chat renderer's image
-//   block: even if model output reached an <img>, the browser would refuse to
-//   send document text to an outside server.
-// - A REPORT-ONLY policy with the full lockdown (scripts, connections). It
-//   logs violations to the browser console without blocking anything, so we
-//   can confirm nothing legitimate trips it before enforcing it.
+// - `securityHeaders`: the static headers next.config sends on every route.
+// - `contentSecurityPolicy`: the enforced policy, which carries a per-request
+//   nonce, so the middleware builds and sends it for each request. Scripts
+//   run only by that nonce (Next.js puts it on its own scripts, and
+//   'strict-dynamic' trusts what they load); no inline or eval scripts in
+//   production. `img-src` is the second line of defense behind the chat
+//   renderer's image block: even if model output reached an <img>, the
+//   browser would refuse to send document text to an outside server.
+
+const NONCE = /^[A-Za-z0-9+/]+={0,2}$/;
 
 /**
- * @param {{ supabaseUrl?: string | undefined, isDev: boolean }} opts
- * @returns {Array<{ key: string, value: string }>}
+ * @param {{ nonce: string, supabaseUrl?: string | undefined, isDev: boolean }} opts
+ * @returns {string}
  */
-export function securityHeaders({ supabaseUrl, isDev }) {
+export function contentSecurityPolicy({ nonce, supabaseUrl, isDev }) {
+  // The nonce goes inside the policy: refuse anything that could end it.
+  if (!NONCE.test(nonce)) throw new Error('contentSecurityPolicy: the nonce must be base64');
   const supabase = originOf(supabaseUrl);
   const supabaseWs = supabase ? supabase.replace(/^http/, 'ws') : null;
-
-  const enforced = [
-    "frame-ancestors 'none'",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "img-src 'self' data: blob:",
-  ];
-
-  const full = [
+  return [
     "default-src 'self'",
-    // Next.js inlines bootstrap scripts; the dev server also needs eval.
-    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+    // The dev server needs eval for fast refresh.
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
+    // Next and React inject styles; style injection is a much smaller risk.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
@@ -43,11 +37,15 @@ export function securityHeaders({ supabaseUrl, isDev }) {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-  ];
+  ].join('; ');
+}
 
+/**
+ * @param {{ isDev: boolean }} opts
+ * @returns {Array<{ key: string, value: string }>}
+ */
+export function securityHeaders({ isDev }) {
   const headers = [
-    { key: 'Content-Security-Policy', value: enforced.join('; ') },
-    { key: 'Content-Security-Policy-Report-Only', value: full.join('; ') },
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     { key: 'X-Frame-Options', value: 'DENY' },
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },

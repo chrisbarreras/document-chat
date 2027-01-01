@@ -99,6 +99,13 @@ Deployment uses Vercel's built-in Git integration — no deploy workflow and no
 4. **Environment variables** (*Settings → Environment Variables*) — see the
    matrix below.
 5. **Enable preview deployments** for pull requests (on by default).
+   Turn off the **Vercel Toolbar** for previews (project *Settings →
+   General → Vercel Toolbar*, or the environment variable
+   `VERCEL_PREVIEW_FEEDBACK_ENABLED=0` for Preview). Vercel injects its
+   script from `vercel.live` into previews, and the app's
+   Content-Security-Policy refuses it: the toolbar wouldn't work, and the
+   browser tests would fail on the violation. Don't loosen the policy for
+   it.
 
 ### Production environment matrix
 

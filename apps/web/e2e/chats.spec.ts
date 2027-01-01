@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('unauthenticated /chats redirects to /login', async ({ page }) => {
   await page.goto('/chats');
