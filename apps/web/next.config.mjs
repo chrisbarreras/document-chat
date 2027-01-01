@@ -48,10 +48,9 @@ const nextConfig = {
     return [
       {
         source: '/:path*',
-        headers: securityHeaders({
-          supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
-          isDev: process.env.NODE_ENV !== 'production',
-        }),
+        // The Content-Security-Policy carries a per-request nonce, so
+        // middleware.ts sends it.
+        headers: securityHeaders({ isDev: process.env.NODE_ENV !== 'production' }),
       },
     ];
   },
