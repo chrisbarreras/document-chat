@@ -99,7 +99,8 @@ describe('chats / messages / citations (integration: RLS isolation)', () => {
       .single();
     expect((chatAfter as { last_message_at: string | null }).last_message_at).not.toBeNull();
 
-    const { error: citErr } = await client.from('citations').insert({
+    // Citations are written only by the server (service role), never a client.
+    const { error: citErr } = await admin.from('citations').insert({
       message_id: messageId,
       chunk_id: crypto.randomUUID(),
       document_id: crypto.randomUUID(),
