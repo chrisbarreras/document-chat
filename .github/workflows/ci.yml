@@ -30,12 +30,13 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      # Blocks merging while a production dependency has a known CRITICAL
-      # advisory. High and below are reported weekly by security-audit.yml;
-      # tighten this to `high` once the remaining highs (transitive deps of
-      # Inngest and Next) are cleared. See SECURITY.md.
-      - name: Dependency audit (critical, production deps)
-        run: pnpm audit --prod --audit-level=critical
+      # Blocks merging while a production dependency has a known HIGH or
+      # CRITICAL advisory. The remaining highs (transitive deps of Inngest and
+      # Next) were cleared by the overrides in the root package.json. The
+      # weekly security-audit.yml catches advisories published between pull
+      # requests. See SECURITY.md.
+      - name: Dependency audit (high, production deps)
+        run: pnpm audit --prod --audit-level=high
 
       - name: License headers
         run: pnpm run license:check

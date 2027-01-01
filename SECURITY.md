@@ -54,8 +54,9 @@ accounts and data you own.
 ## How the project handles security
 
 - Secret scanning (gitleaks) on every pull request and push to `main`.
-- Dependency audit: CI blocks critical advisories in production
-  dependencies; a weekly job reports high-severity ones.
+- Dependency audit: CI blocks high and critical advisories in production
+  dependencies, and a weekly job reports any published between pull
+  requests.
 - Static analysis with CodeQL on every pull request.
 - Every GitHub Action is pinned to a commit SHA.
 - Security headers, including a Content-Security-Policy, on every response.
