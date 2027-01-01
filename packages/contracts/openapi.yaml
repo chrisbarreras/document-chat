@@ -1938,7 +1938,11 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
     Forbidden:
-      description: Authenticated user lacks the required role.
+      description: >-
+        Authenticated user lacks the required role. Also
+        `request.cross_origin`: a cookie-authenticated `POST`, `PUT`,
+        `PATCH` or `DELETE` whose `Origin` isn't the app's, or that a
+        browser marks as cross-site or same-site.
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
