@@ -13,3 +13,8 @@ paths = [
   # Auto-generated from openapi.yaml; contains only schema-derived values.
   '''packages/contracts/src/types\.ts''',
 ]
+# Made-up values in tests, matched exactly. `signkey-prod-123` is the fake
+# Inngest signing key in lib/startup-checks.test.ts, which stays in history.
+regexes = [
+  '''^signkey-prod-123$''',
+]
